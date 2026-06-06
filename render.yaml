@@ -1,0 +1,62 @@
+services:
+  - type: web
+    name: ai-genpost
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-genpost-db
+          property: connectionString
+    buildCommand: echo "Using Dockerfile"
+    startCommand: php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=$PORT
+
+  - type: worker
+    name: ai-genpost-worker
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-genpost-db
+          property: connectionString
+      - key: APP_KEY
+        sync: false
+        fromService:
+          type: web
+          name: ai-genpost
+          envVarKey: APP_KEY
+    dockerCommand: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+
+databases:
+  - name: ai-genpost-db
+    plan: free
+    databaseName: genpost
+    user: genpost

@@ -10,7 +10,9 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: LOG_CHANNEL
-        value: stderr
+        value: stdout
+      - key: LOG_LEVEL
+        value: error
       - key: QUEUE_CONNECTION
         value: database
       - key: SESSION_DRIVER
@@ -25,6 +27,8 @@ services:
         fromDatabase:
           name: ai-genpost-db
           property: connectionString
+      - key: DB_SSLMODE
+        value: require
     buildCommand: echo "Using Dockerfile"
 
   - type: worker
@@ -37,7 +41,9 @@ services:
       - key: APP_DEBUG
         value: "false"
       - key: LOG_CHANNEL
-        value: stderr
+        value: stdout
+      - key: LOG_LEVEL
+        value: error
       - key: QUEUE_CONNECTION
         value: database
       - key: DB_CONNECTION
@@ -46,6 +52,8 @@ services:
         fromDatabase:
           name: ai-genpost-db
           property: connectionString
+      - key: DB_SSLMODE
+        value: require
       - key: APP_KEY
         sync: false
         fromService:

@@ -9,8 +9,23 @@ if [ -z "$APP_KEY" ]; then
 fi
 
 if [ -z "$DATABASE_URL" ] && [ -z "$DB_URL" ]; then
-    echo "FATAL: DATABASE_URL (or DB_URL) is not set."
+    echo "FATAL: DATABASE_URL is not set."
+    echo ""
+    echo "Render — вариант 1 (Blueprint):"
+    echo "  Dashboard -> Blueprints -> Sync Blueprint (render.yaml)"
+    echo "  Убедитесь, что база называется ai-genpost-db"
+    echo ""
+    echo "Render — вариант 2 (вручную):"
+    echo "  1. Откройте Postgres -> Connect -> Internal Database URL"
+    echo "  2. Web-сервис ai-genpost -> Environment -> Add Variable"
+    echo "  3. Key: DATABASE_URL, Value: скопированный URL"
+    echo "  4. То же для worker-сервиса"
+    echo "  5. Manual Deploy"
     exit 1
+fi
+
+if [ -z "$DB_URL" ]; then
+    export DB_URL="$DATABASE_URL"
 fi
 
 echo "Booting app (APP_KEY=set, DB=${DB_CONNECTION:-?}, PORT=${PORT:-8080})"

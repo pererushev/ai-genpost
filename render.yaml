@@ -35,40 +35,6 @@ services:
         value: require
     buildCommand: echo "Using Dockerfile"
 
-  - type: worker
-    name: ai-genpost-worker
-    runtime: docker
-    plan: free
-    envVars:
-      - key: APP_ENV
-        value: production
-      - key: APP_DEBUG
-        value: "false"
-      - key: LOG_CHANNEL
-        value: stdout
-      - key: LOG_LEVEL
-        value: error
-      - key: QUEUE_CONNECTION
-        value: database
-      - key: DB_CONNECTION
-        value: pgsql
-      - key: DATABASE_URL
-        fromDatabase:
-          name: ai-genpost-db
-          property: connectionString
-      - key: DB_URL
-        fromDatabase:
-          name: ai-genpost-db
-          property: connectionString
-      - key: DB_SSLMODE
-        value: require
-      - key: APP_KEY
-        fromService:
-          type: web
-          name: ai-genpost
-          envVarKey: APP_KEY
-    dockerCommand: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
-
 databases:
   - name: ai-genpost-db
     plan: free

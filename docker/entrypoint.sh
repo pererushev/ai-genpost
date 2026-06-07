@@ -19,8 +19,7 @@ if [ -z "$DATABASE_URL" ] && [ -z "$DB_URL" ]; then
     echo "  1. Откройте Postgres -> Connect -> Internal Database URL"
     echo "  2. Web-сервис ai-genpost -> Environment -> Add Variable"
     echo "  3. Key: DATABASE_URL, Value: скопированный URL"
-    echo "  4. То же для worker-сервиса"
-    echo "  5. Manual Deploy"
+    echo "  4. Manual Deploy"
     exit 1
 fi
 
@@ -39,5 +38,12 @@ php artisan migrate --force --ansi
 if [ "$#" -gt 0 ]; then
     exec "$@"
 fi
+
+case "${QUEUE_CONNECTION}" in
+    database|redis)
+        echo "Starting queue worker in background..."
+        php artisan queue:work --sleep=3 --tries=3 --max-time=3600 &
+        ;;
+esac
 
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8080}"

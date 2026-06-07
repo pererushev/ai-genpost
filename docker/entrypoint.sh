@@ -29,11 +29,11 @@ fi
 
 echo "Booting app (APP_KEY=set, DB=${DB_CONNECTION:-?}, PORT=${PORT:-8080})"
 
+php artisan migrate --force --ansi
 php artisan optimize:clear --ansi
 php artisan config:cache --ansi
 php artisan route:cache --ansi
 php artisan view:cache --ansi
-php artisan migrate --force --ansi
 
 if [ "$#" -gt 0 ]; then
     exec "$@"
